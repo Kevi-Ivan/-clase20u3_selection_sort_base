@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Organizador gráfico: Bubble, Insertion y Selection Sort</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#f4f7f5;color:#1f2933}
+header{background:#14532d;color:#fff;padding:22px 32px}header h1{margin:0;font-size:24px}header p{margin:4px 0 0;opacity:.85}
+main{max-width:1050px;margin:auto;padding:20px 28px}
+h2{color:#14532d;border-bottom:3px solid #86efac;padding-bottom:4px;margin-top:34px}
+.mapa{display:flex;flex-direction:column;align-items:center;gap:10px}
+.nodo{background:#fff;border:2px solid #14532d;border-radius:10px;padding:8px 18px;font-weight:600;text-align:center}
+.raiz{background:#14532d;color:#fff;font-size:18px}
+.hijos{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.hijo{background:#fff;border:2px solid #16a34a;border-radius:10px;padding:10px 14px;width:290px;font-size:13px}
+.hijo h3{margin:0 0 6px;color:#14532d;font-size:15px}.hijo li{margin:2px 0}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px}th{background:#14532d;color:#fff;padding:8px}td{border:1px solid #cbd5d1;padding:7px 9px;vertical-align:top}
+tr:nth-child(even) td{background:#f0fdf4}td:first-child{font-weight:600}
+.pasada{background:#fff;border:1px solid #cbd5d1;border-radius:8px;padding:10px 14px;margin:10px 0}
+.fila{display:flex;align-items:center;gap:6px;margin-top:8px}
+.c{display:inline-block;width:38px;height:38px;line-height:38px;text-align:center;border:2px solid #64748b;border-radius:6px;background:#fff;font-weight:700}
+.c.min{background:#fde68a;border-color:#d97706}.c.cur{background:#bfdbfe;border-color:#2563eb}.c.ok{background:#bbf7d0;border-color:#16a34a}
+.flecha{margin:0 14px;font-size:22px;color:#14532d}
+.leyenda span{margin-right:16px;font-size:13px}
+.nota{background:#ecfdf5;border-left:5px solid #16a34a;padding:10px 14px;border-radius:4px;margin:12px 0}
+pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflow:auto;font-size:12.5px;line-height:1.5}
+.k{color:#7dd3fc}.cm{color:#86efac}
+.bloque{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:800px){.bloque{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Organizador gráfico: Bubble Sort optimizado, Insertion Sort y Selection Sort</h1>
+<p>Estructuras de Datos y Algoritmos (CDS-0202) · ESPAM MFL · Sesión 20 · Unidad 3</p></header><main>
+
+<h2>1. Mapa conceptual</h2>
+<div class="mapa"><div class="nodo raiz">Ordenamientos elementales — O(n²) en el peor caso</div>
+<div class="hijos">
+<div class="hijo"><h3>Bubble Sort optimizado</h3><ul><li>Compara pares adyacentes</li><li>Intercambia si están invertidos</li><li>Bandera <code>huboIntercambio</code> detiene el ciclo</li><li>Mejor caso O(n)</li></ul></div>
+<div class="hijo"><h3>Insertion Sort</h3><ul><li>Toma una <code>clave</code> e inserta en la parte ordenada</li><li>Desplaza elementos mayores a la derecha</li><li>Casi ordenado → O(n)</li><li>Estable</li></ul></div>
+<div class="hijo"><h3>Selection Sort</h3><ul><li>Busca el mínimo (<code>indiceMin</code>) en cada pasada</li><li>Un solo intercambio por pasada, máximo n − 1</li><li>Siempre n(n−1)/2 comparaciones</li><li>No es estable</li></ul></div>
+</div></div>
+
+<h2>2. Cuadro comparativo</h2>
+<table><tr><th>Característica</th><th>Bubble Sort optimizado</th><th>Insertion Sort</th><th>Selection Sort</th></tr>
+<tr><td>Comparaciones</td><td>Entre n−1 (ordenado) y n(n−1)/2</td><td>Entre n−1 (ordenado) y n(n−1)/2</td><td>Siempre n(n−1)/2</td></tr>
+<tr><td>Intercambios / desplazamientos</td><td>Intercambios: hasta n(n−1)/2</td><td>Desplazamientos: hasta n(n−1)/2</td><td>Intercambios: como máximo n − 1</td></tr>
+<tr><td>Mejor caso</td><td>O(n) con la bandera</td><td>O(n) (datos ordenados o casi)</td><td>O(n²): no se beneficia</td></tr>
+<tr><td>Peor caso</td><td>O(n²) (invertido)</td><td>O(n²) (invertido)</td><td>O(n²)</td></tr>
+<tr><td>Estabilidad</td><td>Estable</td><td>Estable (con comparación estricta)</td><td>No estable</td></tr>
+<tr><td>Conteos reales (n=6)<br><small>[8,3,5,1,9,2]</small></td><td>comp=15, interc=9</td><td>comp=12, desplaz=9</td><td>comp=15, interc=5</td></tr>
+<tr><td>Conteos reales (n=6)<br><small>[6,5,4,3,2,1]</small></td><td>comp=15, interc=15</td><td>comp=15, desplaz=15</td><td>comp=15, interc=3</td></tr></table>
+
+<h2>3. Diagrama de pasadas de Selection Sort</h2>
+<p>Arreglo de ejemplo: <b>[8, 3, 5, 1, 9, 2]</b>. En cada pasada se busca el mínimo de la parte no ordenada y se hace <b>un único intercambio</b> (solo si <code>indiceMin != i</code>).</p>
+<div class="leyenda"><span><span class="c cur" style="width:22px;height:22px;line-height:22px"></span> posición i</span><span><span class="c min" style="width:22px;height:22px;line-height:22px"></span> mínimo encontrado</span><span><span class="c ok" style="width:22px;height:22px;line-height:22px"></span> ya ordenado</span></div>
+<div class="pasada"><b>Pasada 1</b> (i=0, indiceMin=3) — intercambia posiciones 0 y 3<div class="fila"><span class="c cur">8</span><span class="c">3</span><span class="c">5</span><span class="c min">1</span><span class="c">9</span><span class="c">2</span><span class="flecha">→</span><span class="c ok">1</span><span class="c">3</span><span class="c">5</span><span class="c">8</span><span class="c">9</span><span class="c">2</span></div></div><div class="pasada"><b>Pasada 2</b> (i=1, indiceMin=5) — intercambia posiciones 1 y 5<div class="fila"><span class="c ok">1</span><span class="c cur">3</span><span class="c">5</span><span class="c">8</span><span class="c">9</span><span class="c min">2</span><span class="flecha">→</span><span class="c ok">1</span><span class="c ok">2</span><span class="c">5</span><span class="c">8</span><span class="c">9</span><span class="c">3</span></div></div><div class="pasada"><b>Pasada 3</b> (i=2, indiceMin=5) — intercambia posiciones 2 y 5<div class="fila"><span class="c ok">1</span><span class="c ok">2</span><span class="c cur">5</span><span class="c">8</span><span class="c">9</span><span class="c min">3</span><span class="flecha">→</span><span class="c ok">1</span><span class="c ok">2</span><span class="c ok">3</span><span class="c">8</span><span class="c">9</span><span class="c">5</span></div></div><div class="pasada"><b>Pasada 4</b> (i=3, indiceMin=5) — intercambia posiciones 3 y 5<div class="fila"><span class="c ok">1</span><span class="c ok">2</span><span class="c ok">3</span><span class="c cur">8</span><span class="c">9</span><span class="c min">5</span><span class="flecha">→</span><span class="c ok">1</span><span class="c ok">2</span><span class="c ok">3</span><span class="c ok">5</span><span class="c">9</span><span class="c">8</span></div></div><div class="pasada"><b>Pasada 5</b> (i=4, indiceMin=5) — intercambia posiciones 4 y 5<div class="fila"><span class="c ok">1</span><span class="c ok">2</span><span class="c ok">3</span><span class="c ok">5</span><span class="c cur">9</span><span class="c min">8</span><span class="flecha">→</span><span class="c ok">1</span><span class="c ok">2</span><span class="c ok">3</span><span class="c ok">5</span><span class="c ok">8</span><span class="c">9</span></div></div>
+<div class="nota"><b>¿Por qué máximo n − 1 intercambios?</b> Hay n − 1 pasadas y cada una intercambia como mucho una vez, después de haber recorrido todo el resto buscando el mínimo. Aquí: 5 intercambios con n = 6 (límite 5). Con el arreglo invertido solo son 3, porque después de la pasada 3 el arreglo ya queda ordenado y en las pasadas 4 y 5 el mínimo ya está en su lugar (indiceMin = i), así que no se intercambia.</div>
+
+<h2>4. Explicación guiada del código (src/)</h2>
+<div class="bloque"><div>
+<h3>BubbleSortOptimizado.java</h3>
+<pre><span class="k">boolean</span> huboIntercambio = <span class="k">false</span>;
+<span class="k">for</span> (j = 0; j &lt; n-1-i; j++) {
+  comparaciones++;
+  <span class="k">if</span> (datos[j] &gt; datos[j+1]) { <span class="cm">// swap</span>
+    intercambios++; huboIntercambio = <span class="k">true</span>;
+  }
+}
+<span class="k">if</span> (!huboIntercambio) <span class="k">break</span>;</pre>
+<div class="nota">Cuenta cada comparación. Si una pasada completa no intercambia nada, el arreglo ya está ordenado y se detiene.</div></div>
+<div>
+<h3>InsertionSort.java</h3>
+<pre><span class="k">int</span> clave = datos[i]; <span class="k">int</span> j = i - 1;
+<span class="k">while</span> (j &gt;= 0) {
+  comparaciones++;
+  <span class="k">if</span> (datos[j] &gt; clave) {
+    datos[j+1] = datos[j];  <span class="cm">// desplaza</span>
+    desplazamientos++; j--;
+  } <span class="k">else break</span>;
+}
+datos[j+1] = clave;</pre>
+<div class="nota">Si el anterior ya es menor o igual, se detiene con 1 comparación: por eso es O(n) en datos casi ordenados.</div></div></div>
+<div class="bloque"><div>
+<h3>SelectionSort.java (TODO 1)</h3>
+<pre><span class="k">for</span> (i = 0; i &lt; n-1; i++) {
+  <span class="k">int</span> indiceMin = i;
+  <span class="k">for</span> (j = i+1; j &lt; n; j++) {
+    comparaciones++;
+    <span class="k">if</span> (datos[j] &lt; datos[indiceMin])
+      indiceMin = j;
+  }
+  <span class="k">if</span> (indiceMin != i) {
+    swap(datos[i], datos[indiceMin]);
+    intercambios++;
+  }
+}</pre>
+<div class="nota">Busca el índice del mínimo y hace un solo intercambio por pasada, solo si el mínimo no estaba ya en la posición i.</div></div>
+<div>
+<h3>OrdenadorObjetosSelection.java (TODO 2)</h3>
+<pre>ProductoTienda[] datos = Arrays.copyOf(original, n);
+<span class="k">for</span> (i = 0; i &lt; n-1; i++) {
+  <span class="k">int</span> indiceMin = i;
+  <span class="k">for</span> (j = i+1; j &lt; n; j++)
+    <span class="k">if</span> (datos[j].getPrecio() &lt;
+        datos[indiceMin].getPrecio())
+      indiceMin = j;
+  <span class="k">if</span> (indiceMin != i) { <span class="cm">/* swap */</span> }
+}
+<span class="k">return</span> datos;</pre>
+<div class="nota">Misma lógica pero compara el atributo <code>precio</code> de cada objeto. Trabaja sobre una copia: el catálogo original no cambia. Resultado: Cable USB $6.50, Mouse $14.00, Teclado $32.50, Monitor $185.00.</div></div></div>
+</main></body></html>
